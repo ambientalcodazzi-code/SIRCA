@@ -58,7 +58,7 @@ function msg(t,e=false){$("msg").textContent=t;$("msg").className="msg "+(e?"err
 function show(id){["home","ap","rp","or"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
 function today(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function fill(id,arr,placeholder){let s=$(id);s.innerHTML="";let o=document.createElement("option");o.value="";o.textContent=placeholder;s.appendChild(o);(arr||[]).forEach(x=>{let z=document.createElement("option");z.value=x;z.textContent=x;s.appendChild(z)})}
-const API_URL="https://script.google.com/macros/s/AKfycbx6-yYVL-qCaNBoDO2W1LyCMYmaa2S5-4-lJYphZMvBYM5eJDAai6I4onrPYDGC/exec";
+const API_URL="https://script.google.com/a/macros/oleoflores.com/s/AKfycbze5PNmR79mSqALwAZ3xROIEs7-gL1gfrZs1xRSqs2suptb3FSbPB_fageYmVyMskc5kg/exec";
 const K_CAT="sirca_catalogos",K_COLA="sirca_cola";
 let vol={a:1.5,b:3.06},pinMem="",syncing=false;
 function leer(k,def){try{return JSON.parse(localStorage.getItem(k))||def}catch(e){return def}}
