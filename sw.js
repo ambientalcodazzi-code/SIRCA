@@ -1,5 +1,5 @@
 // Cambie la versión (v1, v2...) cada vez que modifique la app.
-const CACHE = "sirca-v1";
+const CACHE = "sirca-v3";
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
