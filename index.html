@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<title>SIRCA</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#17452d"><link rel="apple-touch-icon" href="icon-192.png"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--g:#17452d;--v:#287447;--p:#e8f2e9;--o:#788b36;--d:#d6a72c;--bg:#f3f5f2}
+*{box-sizing:border-box}body{margin:0;font:14px Arial;background:var(--bg);color:#29372d}header{background:linear-gradient(120deg,var(--g),var(--v));color:white;padding:23px 5%;border-bottom:5px solid var(--d)}header h1{margin:0}header p{margin:7px 0 0}.wrap{max-width:1050px;margin:24px auto;padding:0 15px}.card{background:white;border-radius:12px;padding:20px;margin-bottom:17px;box-shadow:0 2px 10px #0001}h2{color:var(--g);font-size:19px;margin:0 0 16px}label{display:block;font-weight:bold;font-size:13px;margin:0 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #ccd6ce;border-radius:7px;font:14px Arial}textarea{min-height:70px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin-bottom:14px}.btn{border:0;border-radius:7px;padding:12px 17px;font-weight:bold;cursor:pointer}.main{background:var(--v);color:white}.light{background:var(--p);color:var(--g)}.danger{background:#fbeaea;color:#a32d2d}.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.tile{background:white;border:2px solid #e0e8e0;border-radius:12px;padding:25px 15px;text-align:center;cursor:pointer}.tile:hover{border-color:var(--v)}.tile b{display:block;font-size:19px;color:var(--g);margin:10px}.ico{font-size:40px}.hide{display:none!important}.msg{display:none;padding:12px;border-radius:7px;margin-bottom:14px}.ok{background:#e4f5e8;color:#176235}.err{background:#fbe8e8;color:#a32d2d}.total{padding:14px;background:var(--p);border-left:5px solid var(--o);margin-top:14px;font-weight:bold;color:var(--g)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px;font-size:13px}th{background:var(--g);color:white;text-align:left;padding:10px}td{padding:9px;border-bottom:1px solid #eee}.note{font-size:12px;color:#68766d}.row{display:grid;grid-template-columns:1.2fr 1.2fr .8fr .8fr auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid #eee}.row button{margin-bottom:14px}
+@media(max-width:700px){.menu{grid-template-columns:1fr}.grid{grid-template-columns:1fr;gap:0}.row{grid-template-columns:1fr 1fr}.row button{margin:0}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><h1>🌴 SIRCA</h1><p>Sistema de Información y Registro de Aprovechamiento · Oleoflores</p></header>
+<main class="wrap">
+<div id="msg" class="msg"></div>
+<div class="card"><b id="net"></b><p id="pend"></p><div class="grid"><div class="field"><label>PIN para sincronizar</label><input id="pin" type="password" maxlength="4" inputmode="numeric"></div><div class="field"><label>&nbsp;</label><button class="btn main" id="syncBtn" onclick="sync(true)">Sincronizar ahora</button></div></div><div id="queue"></div></div>
+<section id="home" class="card"><h2>Seleccione el tipo de residuo que desea registrar</h2><div class="menu">
+<button class="tile" onclick="show('ap')"><span class="ico">♻️</span><b>Aprovechables</b><span>Registro de residuos recuperables</span></button>
+<button class="tile" onclick="show('rp')"><span class="ico">☣️</span><b>Peligrosos</b><span>Registro de residuos RESPEL</span></button>
+<button class="tile" onclick="show('or')"><span class="ico">🗑️</span><b>Ordinarios</b><span>Aforo de cajas 2Y y 4Y</span></button>
+</div></section>
+
+<section id="ap" class="hide">
+<div class="card"><button class="btn light" onclick="show('home')">← Menú principal</button><h2>♻️ Aprovechables</h2><div class="grid">
+<div class="field"><label>Fecha</label><input type="date" id="apDate"></div><div class="field"><label>Operario</label><select id="apOp"></select></div></div>
+</div>
+<div class="card"><h2>Agregar residuo</h2><div class="grid"><div class="field"><label>Área</label><select id="apArea"></select></div><div class="field"><label>Residuo</label><select id="apWaste" onchange="apType()"></select></div></div>
+<div class="field"><label id="apQtyLabel">Cantidad / peso</label><input id="apQty" type="number" min=".01" step="any"><div class="note" id="apHelp"></div></div><button class="btn main" onclick="addAp()">+ Agregar residuo</button>
+<div class="tablewrap"><table><thead><tr><th>Área</th><th>Residuo</th><th>Cantidad</th><th>Peso kg</th><th></th></tr></thead><tbody id="apRows"></tbody></table></div><div class="total">Total: <span id="apTotal">0</span> kg</div>
+<div class="field"><label>Observaciones</label><textarea id="apObs"></textarea></div><button class="btn main" id="apSave" onclick="saveAp()">Guardar recolección</button><button class="btn light" onclick="clearAp()">Nuevo registro</button></div>
+</section>
+
+<section id="rp" class="hide">
+<div class="card"><button class="btn light" onclick="show('home')">← Menú principal</button><h2>☣️ Residuos peligrosos</h2><div class="grid">
+<div class="field"><label>Fecha</label><input type="date" id="rpDate"></div><div class="field"><label>Responsable de recolección</label><select id="rpOp"></select></div>
+<div class="field"><label>Responsable de entrega</label><input id="rpDelivery" placeholder="Nombre de quien recibe"></div></div></div>
+<div class="card"><h2>Agregar residuo peligroso</h2><div class="grid">
+<div class="field"><label>Área</label><select id="rpArea"></select></div><div class="field"><label>Residuo</label><select id="rpWaste" onchange="rpFields()"></select></div>
+<div class="field"><label>Peso (kg)</label><input id="rpWeight" type="number" min=".01" step="any"></div><div class="field hide" id="rpUnitBox"><label>Número de unidades / recipientes</label><input id="rpUnits" type="number" min="1" step="1"></div>
+<div class="field hide" id="rpAgroBox"><label>Nombre del agroquímico</label><input id="rpAgro"></div><div class="field hide" id="rpChemBox"><label>Nombre del químico de laboratorio</label><input id="rpChem"></div></div>
+<button class="btn main" onclick="addRp()">+ Agregar residuo</button><div class="tablewrap"><table><thead><tr><th>Área</th><th>Residuo</th><th>Peso kg</th><th>Unidades</th><th>Detalle</th><th></th></tr></thead><tbody id="rpRows"></tbody></table></div>
+<div class="total">Total: <span id="rpTotal">0</span> kg</div><div class="field"><label>Observaciones</label><textarea id="rpObs"></textarea></div><button class="btn main" id="rpSave" onclick="saveRp()">Guardar recolección</button><button class="btn light" onclick="clearRp()">Nuevo registro</button></div>
+</section>
+
+<section id="or" class="hide">
+<div class="card"><button class="btn light" onclick="show('home')">← Menú principal</button><h2>🗑️ Aforo de residuos ordinarios</h2><div class="grid">
+<div class="field"><label>Fecha</label><input type="date" id="orDate"></div><div class="field"><label>Responsable del registro</label><select id="orOp"></select></div></div>
+<p class="note" id="volNote"></p></div>
+<div class="card"><h2>Agregar área al aforo</h2><div class="grid"><div class="field"><label>Área</label><select id="orArea"></select></div><div class="field"><label>Cantidad cajas 2Y</label><input id="or2" type="number" min="0" step="1" value="0"></div><div class="field"><label>Cantidad cajas 4Y</label><input id="or4" type="number" min="0" step="1" value="0"></div><div class="field"><label>Volumen de esta área</label><input id="orCalc" readonly value="0 m³"></div></div>
+<button class="btn main" onclick="addOr()">+ Agregar área</button><div class="tablewrap"><table><thead><tr><th>Área</th><th>2Y</th><th>4Y</th><th>Volumen m³</th><th></th></tr></thead><tbody id="orRows"></tbody></table></div>
+<div class="total">Volumen total: <span id="orTotal">0</span> m³</div><div class="field"><label>Observaciones</label><textarea id="orObs"></textarea></div><button class="btn main" id="orSave" onclick="saveOr()">Guardar aforo</button><button class="btn light" onclick="clearOr()">Nuevo aforo</button></div>
+</section>
+</main>
+<script>
+let apCatalog={areas:[],residuos:[],operarios:[]},modCatalog={},apItems=[],rpItems=[],orItems=[];
+const unitWaste=["Filtros usados","Agroquímicos","Recipientes Químicos","Producto de aseo"];
+function $(id){return document.getElementById(id)}
+function msg(t,e=false){$("msg").textContent=t;$("msg").className="msg "+(e?"err":"ok");$("msg").style.display="block";window.scrollTo(0,0);setTimeout(()=>$("msg").style.display="none",6000)}
+function show(id){["home","ap","rp","or"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
+function today(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fill(id,arr,placeholder){let s=$(id);s.innerHTML="";let o=document.createElement("option");o.value="";o.textContent=placeholder;s.appendChild(o);(arr||[]).forEach(x=>{let z=document.createElement("option");z.value=x;z.textContent=x;s.appendChild(z)})}
+const API_URL="https://script.google.com/macros/s/AKfycbx6-yYVL-qCaNBoDO2W1LyCMYmaa2S5-4-lJYphZMvBYM5eJDAai6I4onrPYDGC/exec";
+const K_CAT="sirca_catalogos",K_COLA="sirca_cola";
+let vol={a:1.5,b:3.06},pinMem="",syncing=false;
+function leer(k,def){try{return JSON.parse(localStorage.getItem(k))||def}catch(e){return def}}
+function escribir(k,v){localStorage.setItem(k,JSON.stringify(v))}
+async function api(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);try{const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(body),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+function usar(c){apCatalog=c.base;modCatalog=c.modulos;vol={a:c.vol2y,b:c.vol4y};
+const conservar=(id,arr,ph)=>{const v=$(id).value;fill(id,arr,ph);if((arr||[]).includes(v))$(id).value=v};
+conservar("apOp",apCatalog.operarios,"Seleccione operario");conservar("rpOp",apCatalog.operarios,"Seleccione responsable");conservar("orOp",apCatalog.operarios,"Seleccione responsable");
+conservar("apArea",apCatalog.areas,"Seleccione área");conservar("apWaste",apCatalog.residuos.map(x=>x.nombre),"Seleccione residuo");
+conservar("rpArea",modCatalog.areasPeligrosos,"Seleccione área");conservar("rpWaste",modCatalog.residuosPeligrosos,"Seleccione residuo");conservar("orArea",modCatalog.areasOrdinarios,"Seleccione área");
+$("volNote").textContent="Caja 2Y = "+vol.a+" m³ · Caja 4Y = "+vol.b+" m³"}
+async function actualizarCatalogos(){try{const c=await api({accion:"catalogos"});if(!c.ok)throw new Error(c.error);escribir(K_CAT,c);usar(c)}catch(e){if(!leer(K_CAT,null))msg("Conéctese a internet una vez para descargar las listas.",true)}}
+function nuevoId(){return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)}
+function encolar(modulo,datos){try{const q=leer(K_COLA,[]);q.push({id:nuevoId(),modulo,datos,creado:new Date().toISOString(),error:""});escribir(K_COLA,q)}catch(e){msg("No se pudo guardar en este equipo. No cierre la página.",true);return false}pintarCola();msg("Guardado en este equipo. Queda pendiente de sincronizar.");sync(false);return true}
+function pintarCola(){const q=leer(K_COLA,[]),nom={ap:"Aprovechables",rp:"Peligrosos",or:"Ordinarios"};
+$("net").textContent=navigator.onLine?"🟢 Con conexión":"🔴 Sin conexión";
+$("pend").textContent=q.length?"Registros pendientes de enviar: "+q.length:"No hay registros pendientes.";
+const d=$("queue");d.innerHTML="";q.forEach(r=>{const p=document.createElement("p");p.className="note";p.textContent=nom[r.modulo]+" · "+r.datos.fecha+" · "+r.datos.operario+(r.error?" · ERROR: "+r.error:"")+" ";if(r.error){const b=document.createElement("button");b.className="btn danger";b.textContent="Descartar";b.onclick=()=>{if(confirm("Se borrará este registro de este equipo. ¿Continuar?")){quitar(r.id);pintarCola()}};p.appendChild(b)}d.appendChild(p)})}
+function quitar(id){escribir(K_COLA,leer(K_COLA,[]).filter(x=>x.id!==id))}
+function marcar(id,error){const q=leer(K_COLA,[]),r=q.find(x=>x.id===id);if(r){r.error=error;escribir(K_COLA,q)}}
+async function sync(manual){const escrito=$("pin").value;if(/^\d{4}$/.test(escrito))pinMem=escrito;
+if(syncing||!leer(K_COLA,[]).length)return;
+if(!navigator.onLine){if(manual)msg("No hay conexión.",true);return}
+if(!pinMem){if(manual)msg("Escriba el PIN de 4 dígitos.",true);return}
+syncing=true;$("syncBtn").disabled=true;
+const enviar=async()=>{let enviados=0;for(const r of leer(K_COLA,[])){const res=await api({accion:"guardar",id:r.id,modulo:r.modulo,datos:r.datos,creado:r.creado,pin:pinMem});
+if(res.ok){quitar(r.id);enviados++}else if(res.codigo==="PIN"){pinMem="";$("pin").value="";msg(res.error,true);return}else marcar(r.id,res.error);pintarCola()}
+if(enviados)msg("Registros sincronizados: "+enviados)};
+try{if(navigator.locks)await navigator.locks.request("sirca-sync",enviar);else await enviar()}
+catch(e){msg("No se pudo sincronizar. Los registros siguen guardados en este equipo.",true)}
+finally{syncing=false;$("syncBtn").disabled=false;pintarCola()}}
+function init(){
+["apDate","rpDate","orDate"].forEach(x=>$(x).value=today());
+const c=leer(K_CAT,null);if(c)usar(c);
+pintarCola();actualizarCatalogos();
+window.addEventListener("online",()=>{pintarCola();actualizarCatalogos();sync(false)});
+window.addEventListener("offline",pintarCola);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+}
+function apType(){let r=apCatalog.residuos.find(x=>x.nombre===$("apWaste").value);if(!r)return;$("apQty").value="";$("apQtyLabel").textContent=r.tipo==="UNIDADES"?"Cantidad de unidades":"Peso en báscula (kg)";$("apHelp").textContent=r.tipo==="UNIDADES"?"Peso unitario: "+r.peso+" kg":"Ingrese el peso en kg"}
+function addAp(){let area=$("apArea").value,n=$("apWaste").value,q=Number($("apQty").value);if(!area||!n||q<=0||!Number.isFinite(q))return msg("Complete área, residuo y cantidad.",true);let r=apCatalog.residuos.find(x=>x.nombre===n),p=r.tipo==="UNIDADES"?q*r.peso:q;apItems.push({area,residuo:n,cantidad:q,peso:p});renderAp();$("apArea").value="";$("apWaste").value="";$("apQty").value=""}
+function renderAp(){let t=$("apRows");t.innerHTML="";let sum=0;apItems.forEach((r,i)=>{sum+=r.peso;let tr=t.insertRow();[r.area,r.residuo,r.cantidad,r.peso.toFixed(2)].forEach(v=>tr.insertCell().textContent=v);let b=document.createElement("button");b.className="btn danger";b.textContent="Quitar";b.onclick=()=>{apItems.splice(i,1);renderAp()};tr.insertCell().appendChild(b)});if(!apItems.length)t.innerHTML='<tr><td colspan="5">Sin residuos agregados.</td></tr>';$("apTotal").textContent=sum.toFixed(2)}
+function saveAp(){let operario=$("apOp").value,fecha=$("apDate").value;if(!operario||!fecha||!apItems.length)return msg("Verifique operario, fecha y residuos.",true);if(!encolar("ap",{operario,fecha,observaciones:$("apObs").value,items:apItems.map(x=>({area:x.area,residuo:x.residuo,cantidad:x.cantidad}))}))return;apItems=[];renderAp();$("apObs").value=""}
+function clearAp(){if(apItems.length&&!confirm("¿Descartar registros pendientes?"))return;apItems=[];renderAp();["apOp","apArea","apWaste","apQty","apObs"].forEach(x=>$(x).value="");$("apDate").value=today()}
+function rpFields(){let n=$("rpWaste").value;$("rpUnitBox").classList.toggle("hide",!unitWaste.includes(n));$("rpAgroBox").classList.toggle("hide",n!=="Agroquímicos");$("rpChemBox").classList.toggle("hide",n!=="Recipientes Químicos")}
+function addRp(){let area=$("rpArea").value,residuo=$("rpWaste").value,peso=Number($("rpWeight").value),unidades="";if(!area||!residuo||peso<=0||!Number.isFinite(peso))return msg("Seleccione área y residuo e indique peso válido.",true);if(unitWaste.includes(residuo)){unidades=Number($("rpUnits").value);if(!Number.isInteger(unidades)||unidades<=0)return msg("Indique el número de unidades.",true)}let nombreAgroquimico=residuo==="Agroquímicos"?$("rpAgro").value.trim():"",nombreQuimicoLaboratorio=residuo==="Recipientes Químicos"?$("rpChem").value.trim():"";if(residuo==="Agroquímicos"&&!nombreAgroquimico)return msg("Escriba el nombre del agroquímico.",true);if(residuo==="Recipientes Químicos"&&!nombreQuimicoLaboratorio)return msg("Escriba el nombre del químico.",true);rpItems.push({area,residuo,peso,unidades,nombreAgroquimico,nombreQuimicoLaboratorio});renderRp();["rpArea","rpWaste","rpWeight","rpUnits","rpAgro","rpChem"].forEach(x=>$(x).value="");rpFields()}
+function renderRp(){let t=$("rpRows");t.innerHTML="";let sum=0;rpItems.forEach((r,i)=>{sum+=r.peso;let tr=t.insertRow();[r.area,r.residuo,r.peso.toFixed(2),r.unidades||"—",r.nombreAgroquimico||r.nombreQuimicoLaboratorio||"—"].forEach(v=>tr.insertCell().textContent=v);let b=document.createElement("button");b.className="btn danger";b.textContent="Quitar";b.onclick=()=>{rpItems.splice(i,1);renderRp()};tr.insertCell().appendChild(b)});if(!rpItems.length)t.innerHTML='<tr><td colspan="6">Sin residuos agregados.</td></tr>';$("rpTotal").textContent=sum.toFixed(2)}
+function saveRp(){let operario=$("rpOp").value,fecha=$("rpDate").value,responsableEntrega=$("rpDelivery").value.trim();if(!operario||!fecha||!rpItems.length||!responsableEntrega)return msg("Complete responsable de recolección, entrega, fecha y residuos.",true);if(!encolar("rp",{operario,fecha,responsableEntrega,observaciones:$("rpObs").value,items:rpItems}))return;rpItems=[];renderRp();["rpDelivery","rpObs"].forEach(x=>$(x).value="")}
+function clearRp(){if(rpItems.length&&!confirm("¿Descartar residuos pendientes?"))return;rpItems=[];renderRp();["rpOp","rpArea","rpWaste","rpWeight","rpUnits","rpAgro","rpChem","rpDelivery","rpObs"].forEach(x=>$(x).value="");$("rpDate").value=today();rpFields()}
+function orCalc(){let a=Number($("or2").value)||0,b=Number($("or4").value)||0;$("orCalc").value=(a*vol.a+b*vol.b).toFixed(2)+" m³"}
+function addOr(){let area=$("orArea").value,a=Number($("or2").value),b=Number($("or4").value);if(!area)return msg("Seleccione un área.",true);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a+b===0)return msg("Ingrese cantidades enteras y al menos una caja.",true);if(orItems.some(x=>x.area===area))return msg("Esa área ya está agregada.",true);orItems.push({area,cantidad2Y:a,cantidad4Y:b,volumen:a*vol.a+b*vol.b});renderOr();$("orArea").value="";$("or2").value="0";$("or4").value="0";orCalc()}
+function renderOr(){let t=$("orRows");t.innerHTML="";let sum=0;orItems.forEach((r,i)=>{sum+=r.volumen;let tr=t.insertRow();[r.area,r.cantidad2Y,r.cantidad4Y,r.volumen.toFixed(2)].forEach(v=>tr.insertCell().textContent=v);let b=document.createElement("button");b.className="btn danger";b.textContent="Quitar";b.onclick=()=>{orItems.splice(i,1);renderOr()};tr.insertCell().appendChild(b)});if(!orItems.length)t.innerHTML='<tr><td colspan="5">Sin áreas agregadas.</td></tr>';$("orTotal").textContent=sum.toFixed(2)}
+function saveOr(){let operario=$("orOp").value,fecha=$("orDate").value;if(!operario||!fecha||!orItems.length)return msg("Verifique responsable, fecha y áreas.",true);if(!encolar("or",{operario,fecha,observaciones:$("orObs").value,areas:orItems}))return;orItems=[];renderOr();$("orObs").value=""}
+function clearOr(){if(orItems.length&&!confirm("¿Descartar áreas pendientes?"))return;orItems=[];renderOr();["orOp","orArea","orObs"].forEach(x=>$(x).value="");$("or2").value="0";$("or4").value="0";$("orDate").value=today();orCalc()}
+$("or2").addEventListener("input",orCalc);$("or4").addEventListener("input",orCalc);window.onload=init;
+</script>
+</body></html>
